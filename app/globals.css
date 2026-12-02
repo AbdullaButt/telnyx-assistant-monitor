@@ -1,0 +1,331 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Enterprise palette: neutral slate + single restrained accent ──
+   Dark theme is the default (:root). Light theme overrides live under
+   [data-theme="light"]; an inline script in layout.tsx sets the attribute
+   on <html> before paint (localStorage choice, else prefers-color-scheme). */
+
+:root {
+  color-scheme: dark;
+
+  --bg-deep: #0b1220;
+  --bg-mid: #0f172a;
+  --text: #e5eaf2;
+  --text-dim: #9aa7ba;
+  --text-faint: #64748b;
+  --violet: #3b82f6;
+  --cyan: #3b82f6;
+  --emerald: #00c08b;
+  --magenta: #3b82f6;
+  --crit: #ef4444;
+  --high: #f59e0b;
+  --med: #eab308;
+  --low: #3b82f6;
+  --accent: #00c08b;
+  --card: #111a2c;
+  --card-hi: #16213a;
+  --border: #22304a;
+  --border-hi: #35507a;
+  --glass: var(--card);
+  --glass-hi: var(--card-hi);
+  --glass-border: var(--border);
+  --glass-border-hi: var(--border-hi);
+
+  /* hairlines & subtle surfaces (were white/black alpha utilities) */
+  --line-soft: rgba(255, 255, 255, 0.05);
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.15);
+  --chip-bg: rgba(255, 255, 255, 0.05);
+  --chip-bg-hover: rgba(255, 255, 255, 0.1);
+  --row-hover: rgba(255, 255, 255, 0.05);
+  --input-bg: rgba(0, 0, 0, 0.3);
+  --header-bg: rgba(11, 18, 32, 0.95);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --selection-bg: rgba(0, 192, 139, 0.25);
+  --scroll-thumb: #2c3b57;
+  --scroll-thumb-hover: #3a4d70;
+
+  /* readable accent text on this theme's surfaces */
+  --blue-text: #93c5fd;
+  --ok-text: #34d399;
+  --err-text: #f87171;
+  --warn-text: #f59e0b;
+
+  /* signal chips & chart series */
+  --sev-critical: #ff5c7a;
+  --sev-high: #ff9f45;
+  --sev-medium: #ffd166;
+  --sev-low: #38bdf8;
+  --chip-neutral: #b9aee2;
+  --sent-positive: #34d399;
+  --sent-negative: #ff5c7a;
+  --sent-neutral-bar: #8b80b8;
+
+  /* charts */
+  --chart-grid: rgba(255, 255, 255, 0.06);
+  --chart-axis: rgba(255, 255, 255, 0.12);
+  --chart-tick: #b9aee2;
+  --chart-cursor: rgba(167, 139, 250, 0.08);
+  --tooltip-bg: rgba(20, 12, 46, 0.92);
+  --tooltip-border: rgba(167, 139, 250, 0.3);
+  --tooltip-text: #f3efff;
+  --tooltip-label: #b9aee2;
+
+  /* stat card number gradients */
+  --grad-calls: linear-gradient(135deg, #93c5fd, #818cf8);
+  --grad-recent: linear-gradient(135deg, #93c5fd, #38bdf8);
+  --grad-duration: linear-gradient(135deg, #34d399, #00c08b);
+  --grad-satisfaction: linear-gradient(135deg, #34d399, #3b82f6);
+  --grad-negative: linear-gradient(135deg, #f59e0b, #ff9f45);
+  --grad-flagged: linear-gradient(135deg, #f87171, #ef4444);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-deep: #f3f5f9;
+  --bg-mid: #ffffff;
+  --text: #0f172a;
+  --text-dim: #46556b;
+  --text-faint: #697891;
+  --card: #ffffff;
+  --card-hi: #f5f7fb;
+  --border: #dbe2ec;
+  --border-hi: #a9b9d4;
+
+  --line-soft: rgba(15, 23, 42, 0.06);
+  --line: rgba(15, 23, 42, 0.1);
+  --line-strong: rgba(15, 23, 42, 0.16);
+  --chip-bg: rgba(15, 23, 42, 0.05);
+  --chip-bg-hover: rgba(15, 23, 42, 0.09);
+  --row-hover: rgba(15, 23, 42, 0.04);
+  --input-bg: rgba(15, 23, 42, 0.04);
+  --header-bg: rgba(243, 245, 249, 0.95);
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  --selection-bg: rgba(0, 192, 139, 0.3);
+  --scroll-thumb: #c3cede;
+  --scroll-thumb-hover: #a9b9d4;
+
+  --blue-text: #1d4ed8;
+  --ok-text: #047857;
+  --err-text: #dc2626;
+  --warn-text: #b45309;
+
+  --sev-critical: #e11d48;
+  --sev-high: #d97706;
+  --sev-medium: #a16207;
+  --sev-low: #0369a1;
+  --chip-neutral: #64748b;
+  --sent-positive: #059669;
+  --sent-negative: #e11d48;
+  --sent-neutral-bar: #94a3b8;
+
+  --chart-grid: rgba(15, 23, 42, 0.08);
+  --chart-axis: rgba(15, 23, 42, 0.15);
+  --chart-tick: #5b6b84;
+  --chart-cursor: rgba(59, 130, 246, 0.08);
+  --tooltip-bg: rgba(255, 255, 255, 0.97);
+  --tooltip-border: rgba(59, 130, 246, 0.3);
+  --tooltip-text: #0f172a;
+  --tooltip-label: #46556b;
+
+  --grad-calls: linear-gradient(135deg, #2563eb, #4f46e5);
+  --grad-recent: linear-gradient(135deg, #2563eb, #0284c7);
+  --grad-duration: linear-gradient(135deg, #059669, #00a97b);
+  --grad-satisfaction: linear-gradient(135deg, #059669, #2563eb);
+  --grad-negative: linear-gradient(135deg, #b45309, #d97706);
+  --grad-flagged: linear-gradient(135deg, #dc2626, #b91c1c);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  font-feature-settings: "tnum";
+  min-height: 100%;
+}
+
+/* ─── Background: flat, no animation ───────────────────────── */
+
+.aurora-stage {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: var(--bg-deep);
+}
+
+.aurora-blob,
+.aurora-noise {
+  display: none;
+}
+
+::selection {
+  background: var(--selection-bg);
+}
+
+/* ─── Cards: flat, bordered, subtle ────────────────────────── */
+
+.glass-card {
+  position: relative;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--card-shadow);
+  transition: border-color 0.15s ease;
+}
+
+.glass-hover:hover {
+  border-color: var(--border-hi);
+}
+
+.glass-header {
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.glass-inner {
+  background: var(--card-hi);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: border-color 0.15s ease;
+}
+
+.glass-inner:hover {
+  border-color: var(--border-hi);
+}
+
+/* ─── Text & accents: no gradients ─────────────────────────── */
+
+.aurora-text {
+  color: var(--text);
+}
+
+.logo-orb {
+  background: var(--accent);
+  border-radius: 6px;
+}
+
+/* ─── Buttons ──────────────────────────────────────────────── */
+
+.btn-refresh {
+  background: var(--accent);
+  color: #06281e;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-refresh:hover:not(:disabled) {
+  background: #00a97b;
+}
+
+.btn-refresh:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.spin-slow {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ─── Entrances: single fast fade, no movement ─────────────── */
+
+.fade-up,
+.slide-in-left,
+.pop-in {
+  animation: fade-in 0.18s ease-out both;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ─── Chips, cells & status ────────────────────────────────── */
+
+.sev-chip {
+  position: relative;
+}
+
+.matrix-cell {
+  transition: border-color 0.15s ease;
+}
+
+.cell-breach {
+  box-shadow: none;
+}
+
+.live-dot {
+  position: relative;
+}
+
+.float-slow {
+  animation: none;
+}
+
+/* ─── Calls table: sticky first column on horizontal scroll ── */
+
+.calls-table thead th:first-child,
+.calls-table td.sticky-col {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--card);
+}
+
+.calls-table tbody tr:hover td.sticky-col,
+.calls-table tbody tr.row-expanded td.sticky-col {
+  background: var(--card-hi);
+}
+
+/* Expanded-row detail pins to the visible scrollport so transcripts,
+   insight fields and the audio player never force sideways scrolling. */
+.expanded-wrap {
+  position: sticky;
+  left: 0;
+  max-width: calc(100vw - 4rem);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .expanded-wrap {
+    max-width: calc(100vw - 3.5rem);
+  }
+}
+
+/* ─── Scrollbars ───────────────────────────────────────────── */
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 3px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-thumb-hover);
+}
+
+/* ─── Reduced motion ───────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up,
+  .slide-in-left,
+  .pop-in,
+  .spin-slow {
+    animation: none !important;
+  }
+}
