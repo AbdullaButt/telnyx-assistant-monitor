@@ -1,5 +1,8 @@
 # Telnyx Assistant Monitor
 
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAbdullaButt%2Ftelnyx-assistant-monitor)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/AbdullaButt/telnyx-assistant-monitor)
+
 A small self-hostable web app for monitoring the calls of a **Telnyx AI
 assistant** using [Conversation Insights](https://developers.telnyx.com/docs/inference/ai-assistants).
 
@@ -40,45 +43,24 @@ Then open http://localhost:3000, paste a Telnyx API key
 
 ## Deployment
 
-The app is a stock Next.js 14 project with `output: "standalone"` and **no
-required environment variables, database, or external services** — anything
-that can run Node 20 or an OCI container can host it.
+Stateless, no database, no required environment variables — the Telnyx API
+key is pasted by each user in the browser, so there are no server-side secrets
+to provision. Supported targets:
 
 | Target | How |
 | --- | --- |
-| **Bare Node / VM** | `npm ci && npm run build && PORT=3000 npm start` |
-| **Standalone bundle** | After `npm run build`, copy `.next/standalone` (+ `.next/static` into `.next/`, and `public/`) to the host and run `node server.js` — no `node_modules` install needed on the server |
-| **pm2 / systemd** | Run the standalone `server.js` under your process manager, e.g. `PORT=3000 pm2 start server.js --name assistant-monitor` |
-| **Docker** | `docker build -t assistant-monitor . && docker run -p 3000:3000 assistant-monitor` — multi-stage image, non-root user |
-| **Docker Compose** | `docker compose up --build` — adds a read-only filesystem, `no-new-privileges`, and a `/api/health` healthcheck |
-| **PaaS (Vercel, Railway, Render, Fly.io, …)** | Standard Next.js build; no config beyond `PORT`. On Vercel just import the repo |
-| **Kubernetes** | Use the Docker image; wire liveness/readiness probes to `GET /api/health` (no auth) |
+| **Vercel / PaaS** (Railway, Fly.io, …) | One click — button above, or import the repo |
+| **Render** | One click — button above (bundled [`render.yaml`](./render.yaml)) |
+| **Docker** | `docker build -t assistant-monitor . && docker run -p 3000:3000 assistant-monitor` |
+| **Docker Compose** | `docker compose up --build` (read-only FS, healthcheck) |
+| **Bare Node / VM** | `npm ci && npm run build && PORT=3000 npm start`, or ship only the standalone bundle |
+| **pm2 / systemd** | Supervise the standalone `server.js` |
+| **Reverse proxy subpath** | Build with `BASE_PATH=/monitor`, nginx `location` passthrough |
+| **Kubernetes** | Docker image + probes on `GET /api/health` |
 
-### Environment variables (all optional)
-
-| Variable | Purpose | Default |
-| --- | --- | --- |
-| `PORT` | Listen port | `3000` |
-| `HOSTNAME` | Bind address for the standalone server | `0.0.0.0` in Docker |
-| `BASE_PATH` | Serve under a subpath behind a reverse proxy, e.g. `BASE_PATH=/monitor` (build-time: set it for `npm run build`) | none |
-
-### Behind a reverse proxy / subpath
-
-Build with `BASE_PATH=/monitor npm run build`, then proxy the prefix
-through unchanged (nginx example):
-
-```nginx
-location /monitor {
-    proxy_pass http://127.0.0.1:3000;
-    proxy_http_version 1.1;
-    proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-Proto $scheme;
-}
-```
-
-Terminate **TLS at the proxy** (plus HSTS), and for internal-only use put it
-behind your SSO / reverse-proxy auth — the app itself has no user accounts;
-access to the page is access to the "paste an API key" form.
+See **[deploy/README.md](./deploy/README.md)** for per-target instructions,
+optional environment variables (`PORT`, `HOSTNAME`, `BASE_PATH`), the nginx
+and systemd examples, and update/teardown notes.
 
 ## Security model
 

@@ -1,7 +1,9 @@
 # ─── Build stage ─────────────────────────────────────────────────────────────
 FROM node:20-alpine AS builder
 WORKDIR /app
-ENV NEXT_TELEMETRY_DISABLED=1
+# Optional subpath deployment: docker build --build-arg BASE_PATH=/monitor .
+ARG BASE_PATH=
+ENV NEXT_TELEMETRY_DISABLED=1 BASE_PATH=$BASE_PATH
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
