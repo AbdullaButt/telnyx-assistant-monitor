@@ -38,16 +38,47 @@ Then open http://localhost:3000, paste a Telnyx API key
 (portal → **API Keys**), pick an assistant and go. For development use
 `npm run dev`. A no-auth health endpoint lives at `/api/health`.
 
-### Docker
+## Deployment
 
-```bash
-docker compose up --build
-# or
-docker build -t assistant-monitor . && docker run -p 3000:3000 assistant-monitor
+The app is a stock Next.js 14 project with `output: "standalone"` and **no
+required environment variables, database, or external services** — anything
+that can run Node 20 or an OCI container can host it.
+
+| Target | How |
+| --- | --- |
+| **Bare Node / VM** | `npm ci && npm run build && PORT=3000 npm start` |
+| **Standalone bundle** | After `npm run build`, copy `.next/standalone` (+ `.next/static` into `.next/`, and `public/`) to the host and run `node server.js` — no `node_modules` install needed on the server |
+| **pm2 / systemd** | Run the standalone `server.js` under your process manager, e.g. `PORT=3000 pm2 start server.js --name assistant-monitor` |
+| **Docker** | `docker build -t assistant-monitor . && docker run -p 3000:3000 assistant-monitor` — multi-stage image, non-root user |
+| **Docker Compose** | `docker compose up --build` — adds a read-only filesystem, `no-new-privileges`, and a `/api/health` healthcheck |
+| **PaaS (Vercel, Railway, Render, Fly.io, …)** | Standard Next.js build; no config beyond `PORT`. On Vercel just import the repo |
+| **Kubernetes** | Use the Docker image; wire liveness/readiness probes to `GET /api/health` (no auth) |
+
+### Environment variables (all optional)
+
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `PORT` | Listen port | `3000` |
+| `HOSTNAME` | Bind address for the standalone server | `0.0.0.0` in Docker |
+| `BASE_PATH` | Serve under a subpath behind a reverse proxy, e.g. `BASE_PATH=/monitor` (build-time: set it for `npm run build`) | none |
+
+### Behind a reverse proxy / subpath
+
+Build with `BASE_PATH=/monitor npm run build`, then proxy the prefix
+through unchanged (nginx example):
+
+```nginx
+location /monitor {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
 ```
 
-The image is multi-stage, runs as a non-root user on Next.js standalone
-output, and the compose file mounts the filesystem read-only.
+Terminate **TLS at the proxy** (plus HSTS), and for internal-only use put it
+behind your SSO / reverse-proxy auth — the app itself has no user accounts;
+access to the page is access to the "paste an API key" form.
 
 ## Security model
 
